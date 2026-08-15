@@ -55,7 +55,6 @@ jobs:
             git -C "$path" remote add origin "$url"
             git -C "$path" fetch -q --depth 1 origin "$sha"
             git -C "$path" checkout -q FETCH_HEAD
-            rm -rf "$path/.git"
           done
 
       - name: Build the App
