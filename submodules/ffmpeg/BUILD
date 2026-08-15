@@ -183,6 +183,7 @@ dav1d_libs = [
 
 genrule(
     name = "libffmpeg_build",
+    tags = ["no-sandbox"],
     srcs = [
         ":FFMpegSources"
     ] + [
