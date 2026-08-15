@@ -22,6 +22,8 @@ build:linux --action_env=CXX
 build --strategy=Genrule=standalone
 build --spawn_strategy=standalone
 
+build --jobs=3
+
 build:macos --strategy=SwiftCompile=worker
 
 # SourceKit BSP: Swift indexing features (macOS only)
