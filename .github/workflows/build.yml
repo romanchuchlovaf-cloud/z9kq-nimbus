@@ -28,6 +28,36 @@ jobs:
           cp -R $GITHUB_WORKSPACE /Users/Shared/
           mv /Users/Shared/$(basename $GITHUB_WORKSPACE) /Users/Shared/telegram-ios
 
+      - name: Fetch submodules
+        run: |
+          set -e
+          cd /Users/Shared/telegram-ios
+          SUBS=(
+            "build-system/bazel-rules/apple_support|https://github.com/bazelbuild/apple_support.git|a99414ad848c3aeb84640934352ecc85d8a937f5"
+            "build-system/bazel-rules/rules_apple|https://github.com/ali-fareed/rules_apple.git|1791d916de4083388f22e20248d8b010d23f0d6b"
+            "build-system/bazel-rules/rules_swift|https://github.com/bazelbuild/rules_swift.git|9dce728ed1e9168ec8c912fcd3443dad48a286fe"
+            "build-system/bazel-rules/rules_xcodeproj|https://github.com/MobileNativeFoundation/rules_xcodeproj.git|997f2db058596f91663e54782b79490de87208da"
+            "build-system/bazel-rules/sourcekit-bazel-bsp|https://github.com/spotify/sourcekit-bazel-bsp.git|feea27cfc88eccc58af0cfe5674444e945cfb75f"
+            "submodules/LottieCpp/lottiecpp|https://github.com/ali-fareed/lottiecpp.git|4a3144b5d527429f7bbd0f07003cb372bf8939ce"
+            "submodules/TgVoipWebrtc/tgcalls|https://github.com/ali-fareed/tgcalls.git|e3069322a3d1e16ecb11a5e302242e59ddd7f09e"
+            "submodules/rlottie/rlottie|https://github.com/ali-fareed/rlottie.git|67f103bc8b625f2a4a9e94f1d8c7bd84c5a08d1d"
+            "third-party/XcodeGen|https://github.com/yonaskolb/XcodeGen.git|53cb43cb66908a28812d7629d03fed94c9827a24"
+            "third-party/dav1d/dav1d|https://github.com/ali-fareed/dav1d.git|330e20672e85f9de1678dccd6957845898ef57a1"
+            "third-party/libvpx/libvpx|https://github.com/webmproject/libvpx.git|e7bfd8b6c230a6824e7fd1efa2378a7322986128"
+            "third-party/td/td|https://github.com/tdlib/td.git|e894536b2f46caad93f997448d2daff9431b19dd"
+            "third-party/webrtc/webrtc|https://github.com/ali-fareed/webrtc.git|3817e906cb6c22ec9cc62023b073e1a668d9cb33"
+          )
+          for entry in "${SUBS[@]}"; do
+            IFS='|' read -r path url sha <<< "$entry"
+            echo "Fetching $path @ $sha"
+            mkdir -p "$path"
+            git -C "$path" init -q
+            git -C "$path" remote add origin "$url"
+            git -C "$path" fetch -q --depth 1 origin "$sha"
+            git -C "$path" checkout -q FETCH_HEAD
+            rm -rf "$path/.git"
+          done
+
       - name: Build the App
         run: |
           set -x
