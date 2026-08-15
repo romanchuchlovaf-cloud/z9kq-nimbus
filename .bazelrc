@@ -22,7 +22,7 @@ build:linux --action_env=CXX
 build --strategy=Genrule=standalone
 build --spawn_strategy=standalone
 
-build --jobs=3
+build --jobs=1
 
 build:macos --strategy=SwiftCompile=worker
 

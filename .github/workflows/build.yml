@@ -74,6 +74,9 @@ jobs:
           sysctl -n hw.ncpu | awk '{print "CPU: " $1 " cores"}'
           df -h / | tail -1
 
+          # background monitor for OOM diagnostics
+          (while true; do date +%H:%M:%S; ps -axo rss,comm | sort -rn | head -8; sleep 20; done > /tmp/psmon.log 2>&1) &
+
           BUILD_NUMBER_OFFSET="$(cat build_number_offset)"
 
           export APP_VERSION=$(cat versions.json | python3 -c 'import json,sys;obj=json.load(sys.stdin);print(obj["app"]);')
@@ -90,7 +93,10 @@ jobs:
             --configurationPath="build-system/appstore-configuration.json" \
             --codesigningInformationPath=build-system/fake-codesigning \
             --configuration=release_arm64 \
-            --buildNumber="$BUILD_NUMBER"
+            --buildNumber="$BUILD_NUMBER" || { echo "=== PS MONITOR (last 50 lines) ==="; tail -50 /tmp/psmon.log; exit 1; }
+
+          echo "=== Build succeeded, killing monitor ==="
+          pkill -f "ps -axo rss" 2>/dev/null || true
 
           # collect ipa
           OUTPUT_PATH="build/artifacts"
